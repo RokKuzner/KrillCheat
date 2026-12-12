@@ -1,13 +1,19 @@
 chrome.commands.onCommand.addListener(async (command) => {
     if (command !== "analyze-question") return;
 
-    const [tab] = await chrome.tabs.query({
-        active: true,
-        currentWindow: true
-    });
+    try {
+        const screenshot = await chrome.tabs.captureVisibleTab(
+            null,
+            { format: "png" }
+        );
 
-    await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        func: () => alert("Kirllion Assistant activated!")
-    });
+        console.log("Screenshot captured successfully!");
+
+        await chrome.tabs.create({
+            url: screenshot
+        });
+
+    } catch (error) {
+        console.error("Screenshot capture failed:", error);
+    }
 });
