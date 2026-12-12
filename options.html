@@ -1,26 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="UTF-8" />
     <title>KirllCheat Settings</title>
-</head>
-<body>
+  </head>
+  <body>
     <h1>KirllCheat</h1>
 
     <label for="apiKey">OpenAI API key</label>
-    <input type="password" id="apiKey"
-           placeholder="sk-...">
+    <input type="password" id="apiKey" placeholder="sk-..." />
 
-    <br><br>
+    <br /><br />
 
     <label for="model">Model ID</label>
-    <input type="text" id="model" placeholder="gpt-5.4-mini">
+    <input type="text" id="model" placeholder="gpt-5.4-mini" />
 
-    <br><br>
+    <br /><br />
+
+    <label for="effort">Reasoning effort</label>
+    <select id="effort">
+      <option value="low">Low</option>
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+    </select>
+
+    <br /><br />
 
     <button id="save">Save settings</button>
     <p id="status"></p>
 
     <script src="options.js"></script>
-</body>
+  </body>
 </html>
