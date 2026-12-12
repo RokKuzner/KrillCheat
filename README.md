@@ -65,7 +65,7 @@ Do not delete or move the extension folder after installation.
 | Setting | Default |
 |---------|---------|
 | Model | `gpt-5.4-mini` |
-| Reasoning effort | High |
+| Reasoning effort | Low |
 
 Your selected model must support image inputs and the configured reasoning effort.
 

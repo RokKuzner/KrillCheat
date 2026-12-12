@@ -11,7 +11,7 @@ async function loadSettings() {
     const settings = await chrome.storage.local.get({
         apiKey: "",
         model: "gpt-5.4-mini",
-        effort: "medium"
+        effort: "low"
     });
 
     apiKey.value = settings.apiKey;

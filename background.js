@@ -5,7 +5,7 @@ async function analyzeScreenshot(screenshot) {
     const settings = await chrome.storage.local.get({
         apiKey: "",
         model: "gpt-5.4-mini",
-        effort: "high"
+        effort: "low"
     });
 
     if (!settings.apiKey) {
