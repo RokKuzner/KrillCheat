@@ -1,4 +1,5 @@
 import { SYSTEM_PROMPT } from "./prompt.js";
+import { renderOverlay } from "./overlay.js";
 
 async function analyzeScreenshot(screenshot) {
     const settings = await chrome.storage.local.get({
@@ -63,10 +64,23 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
     if (command !== "analyze-question") return;
 
     try {
+        await chrome.scripting.executeScript({
+            target: { tabId: tab.id },
+            func: () => {
+                document.getElementById("krillcheat-overlay")?.remove();
+            }
+        });
+
         const screenshot = await chrome.tabs.captureVisibleTab(
             tab.windowId,
             { format: "png" }
         );
+
+        await chrome.scripting.executeScript({
+            target: { tabId: tab.id },
+            args: ["Analyzing question..."],
+            func: renderOverlay
+        });
 
         console.log("Analyzing screenshot...");
 
@@ -81,7 +95,7 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
         await chrome.scripting.executeScript({
             target: { tabId: tab.id },
             args: [answer],
-            func: (text) => alert(text)
+            func: renderOverlay
         });
 
     } catch (error) {
@@ -90,7 +104,7 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
         await chrome.scripting.executeScript({
             target: { tabId: tab.id },
             args: [error.message],
-            func: (message) => alert(message)
+            func: renderOverlay
         });
     }
 });
