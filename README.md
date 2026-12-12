@@ -1,7 +1,7 @@
 # KrillCheat
 
 ![License](https://img.shields.io/github/license/RokKuzner/KrillCheat)
-![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Version](https://img.shields.io/badge/version-0.2.0-blue)
 ![Platform](https://img.shields.io/badge/platform-Chromium-green)
 ![GitHub stars](https://img.shields.io/github/stars/RokKuzner/KrillCheat)
 
