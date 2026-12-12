@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "KrillCheat",
+  "version": "0.1.0",
+  "description": "AI-powered assistant for Kirllion.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ]
+}
