@@ -1,11 +1,11 @@
 import { SYSTEM_PROMPT } from "./prompt.js";
 import { renderOverlay } from "./overlay.js";
 
-async function analyzeScreenshot(screenshot) {
+async function analyzeQuestion(question) {
     const settings = await chrome.storage.local.get({
         apiKey: "",
         model: "gpt-5.4-mini",
-        effort: "low"
+        effort: "medium"
     });
 
     if (!settings.apiKey) {
@@ -27,19 +27,7 @@ async function analyzeScreenshot(screenshot) {
                 },
                 store: false,
                 instructions: SYSTEM_PROMPT,
-                input: [{
-                    role: "user",
-                    content: [
-                        {
-                            type: "input_text",
-                            text: "Find the optimal answers."
-                        },
-                        {
-                            type: "input_image",
-                            image_url: screenshot
-                        }
-                    ]
-                }]
+                input: question
             })
         }
     );
@@ -71,10 +59,20 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
             }
         });
 
-        const screenshot = await chrome.tabs.captureVisibleTab(
-            tab.windowId,
-            { format: "png" }
-        );
+        const [{ result: question }] =
+            await chrome.scripting.executeScript({
+                target: { tabId: tab.id },
+                func: () => {
+                    return document.querySelector(".ds-card .prompt")
+                        ?.textContent.trim();
+                }
+            });
+
+        if (!question) {
+            throw new Error("No active question found.");
+        }
+
+        console.log("Question:", question);
 
         await chrome.scripting.executeScript({
             target: { tabId: tab.id },
@@ -82,10 +80,10 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
             func: renderOverlay
         });
 
-        console.log("Analyzing screenshot...");
+        console.log("Analyzing the question...");
 
         const start = performance.now();
-        const answer = await analyzeScreenshot(screenshot);
+        const answer = await analyzeQuestion(question);
 
         console.log("Answer:", answer);
         console.log("Response time:", 

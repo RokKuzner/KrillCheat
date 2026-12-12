@@ -5,19 +5,21 @@
 ![Platform](https://img.shields.io/badge/platform-Chromium-green)
 ![GitHub stars](https://img.shields.io/github/stars/RokKuzner/KrillCheat)
 
-An AI-powered Chromium extension for **Krillion** that helps you discover rare, valid answers using OpenAI's vision-capable models.
+An AI-powered Chromium extension for **Krillion** that helps you discover rare, valid answers using OpenAI's language models.
 
 **Don't just find the right answer. Find the rarest one.**
 
 ## Features
 
-- AI-powered screenshot analysis
+- Direct question extraction from the game's HTML
+- Lightweight, text-only API requests
 - Three ranked answer suggestions optimized for rarity
 - Keyboard shortcut activation
-- Lightweight, non-blocking in-game overlay
+- Non-blocking in-game overlay
 - Customizable OpenAI model
 - Adjustable reasoning effort
 - Persistent local settings
+- Optimized instructions for answer rarity and validity
 - No external dependencies
 - No backend server required
 - Bring your own OpenAI API key
@@ -65,20 +67,31 @@ Do not delete or move the extension folder after installation.
 | Setting | Default |
 |---------|---------|
 | Model | `gpt-5.4-mini` |
-| Reasoning effort | Low |
+| Reasoning effort | Medium |
 
-Your selected model must support image inputs and the configured reasoning effort.
+Your selected model must support the OpenAI Responses API and the configured reasoning effort.
 
-Higher reasoning effort may improve answer quality but can increase response latency and API costs.
+Vision capabilities are no longer required.
+
+#### Reasoning effort
+
+| Effort | Characteristics |
+|--------|-----------------|
+| Low | Prioritizes response speed |
+| Medium | Recommended balance between speed and answer quality |
+| High | More extensive reasoning, potentially slower responses |
+
+Krillion is a timed game. Higher reasoning effort may produce better suggestions but can also consume too much of the available time.
 
 ## Usage
 
 1. Open Krillion.
 2. Start a game.
 3. When a question appears, press the KrillCheat keyboard shortcut.
-4. KrillCheat captures and analyzes the visible webpage.
-5. Three recommended answers appear in a floating overlay.
-6. Choose an answer and enter it manually.
+4. KrillCheat extracts the question directly from the webpage.
+5. The AI generates three recommended answers.
+6. The answers appear in a floating overlay.
+7. Choose an answer and enter it manually.
 
 ### Keyboard shortcuts
 
@@ -94,17 +107,49 @@ You can customize the keyboard shortcut by navigating to:
 
 ## How it works
 
-KrillCheat uses the Chromium Extensions API to capture a screenshot of the active webpage and sends it directly to the OpenAI Responses API alongside game-specific instructions.
+KrillCheat extracts the current question directly from the game's Document Object Model (DOM) using the Chromium Extensions API.
 
-The model identifies the question and generates candidate answers based on:
+The extracted question is sent as plain text to the OpenAI Responses API alongside specialized instructions.
+
+The model generates candidate answers based on:
 
 - Factual correctness
 - Estimated rarity
 - Likelihood of recognition by the game
+- Natural and recognizable wording
+
+The results are displayed in a lightweight overlay without interrupting gameplay.
+
+### Answer optimization
 
 Unlike conventional question-answering assistants, KrillCheat prioritizes uncommon answers rather than the most obvious ones.
 
+The objective is to maximize the expected in-game score by balancing answer rarity against the probability of acceptance.
+
+For example:
+
+| Question | Common answer | Potentially rarer answer |
+|----------|---------------|--------------------------|
+| Name a country entirely south of the equator | Australia | Eswatini |
+| Name a kind of suit you can wear | Tuxedo | Ghillie suit |
+| Name something designed to be swung by hand | Sword | Flail |
+
 Answer rarity is estimated by the model rather than obtained directly from the game's scoring database.
+
+### Performance optimization
+
+Earlier versions relied on screenshot capture and AI-powered image recognition.
+
+KrillCheat now extracts questions directly from the game's HTML, eliminating:
+
+- Screenshot capture
+- Base64 image encoding
+- Image transmission
+- Visual question recognition
+
+This reduces input token consumption, removes image-processing overhead and allows the use of text-only language models.
+
+Actual response times depend on the selected model, reasoning effort, network connection and API availability.
 
 ## Technology
 
@@ -114,6 +159,7 @@ KrillCheat is built using:
 - HTML and CSS
 - Chromium Manifest V3
 - Chrome Extensions API
+- DOM extraction
 - OpenAI Responses API
 
 No package manager, external libraries, build process or dedicated backend is required.
@@ -123,8 +169,8 @@ No package manager, external libraries, build process or dedicated backend is re
 ```text
 KrillCheat/
 ├── manifest.json    # Extension configuration
-├── background.js    # Screenshot capture and API communication
-├── prompt.js        # AI instructions
+├── background.js    # Question extraction and API communication
+├── prompt.js        # AI instructions and answer strategy
 ├── overlay.js       # In-game response overlay
 ├── options.html     # Settings interface
 ├── options.js       # Settings management
@@ -136,15 +182,21 @@ KrillCheat/
 ## Privacy and API costs
 
 - Your OpenAI API key is stored locally in your browser.
-- Screenshots are transmitted directly to OpenAI when you activate the extension.
+- Only the extracted question and predefined AI instructions are sent to OpenAI when you activate the extension.
+- Screenshots are no longer captured or transmitted.
 - KrillCheat does not operate a separate backend or collect analytics.
 - Your API key is not encrypted by the extension.
+- API requests are configured with `store: false`.
+- OpenAI's own API data-handling policies still apply.
 - API usage may incur charges on your OpenAI account.
 - A ChatGPT subscription does not automatically include API credits.
 
 Never share your API key or commit it to a public repository.
 
-For more information, see [OpenAI API pricing](https://openai.com/api/pricing/).
+For more information, see:
+
+- [OpenAI API pricing](https://openai.com/api/pricing/)
+- [OpenAI API documentation](https://platform.openai.com/docs)
 
 ## Updating
 
@@ -166,11 +218,26 @@ git pull
 
 Then reload the extension in your browser.
 
+Your existing settings should remain saved when updating the same extension installation.
+
 ## Troubleshooting
 
 ### The keyboard shortcut does not work
 
 Check `chrome://extensions/shortcuts` and make sure the shortcut is assigned correctly and does not conflict with another extension.
+
+### No active question found
+
+Make sure:
+
+- You are on the Krillion webpage.
+- A question is currently visible.
+- You are not on the results screen or main menu.
+- You are using the latest version of KrillCheat.
+
+Changes to the game's HTML structure may temporarily break question extraction.
+
+If this happens, please open a GitHub issue.
 
 ### OpenAI returns an error
 
@@ -178,31 +245,57 @@ Verify that:
 
 - Your API key is valid.
 - Your OpenAI account has sufficient API credits or billing enabled.
-- Your selected model supports image inputs.
+- Your selected model is available to your API account.
+- Your selected model supports the Responses API.
 - Your selected model supports the configured reasoning effort.
 
 ### Responses take too long
 
 Try selecting a lower reasoning effort or a faster compatible model in the extension options.
 
+Medium is the recommended starting point, but Low may be more suitable for latency-sensitive gameplay.
+
+### The answers are too common or unusual
+
+AI-generated rarity estimates are not always accurate.
+
+If you consistently encounter poor suggestions, consider adjusting the model or reasoning effort.
+
+You can also report examples through GitHub issues to help improve the project's instructions.
+
 ### The extension does not reflect recent changes
 
 Reload KrillCheat at `chrome://extensions`.
 
+Note that changing default settings in the source code does not override previously saved user preferences.
+
 ## Roadmap
 
+### Completed
+
 - [x] Keyboard shortcut activation
-- [x] Screenshot capture
+- [x] Initial screenshot-based question recognition
 - [x] OpenAI API integration
 - [x] Persistent settings
 - [x] Configurable model selection
 - [x] Configurable reasoning effort
 - [x] Non-blocking answer overlay
-- [ ] Improved answer rarity estimation
-- [ ] Response latency optimization
+- [x] Direct DOM-based question extraction
+- [x] Text-only API requests
+- [x] Improved answer rarity instructions
+
+### Planned
+
+- [ ] Further answer rarity optimization
+- [ ] Model and reasoning effort benchmarking
+- [ ] Further response latency optimization
+- [ ] Streaming AI responses
 - [ ] Post-submission review mode
 - [ ] Historical answer and score database
 - [ ] Improved settings interface
+- [ ] Improved error handling
+- [ ] Automated tests
+- [ ] Official GitHub releases
 
 Have an idea for another feature? Open a GitHub issue!
 
@@ -256,8 +349,10 @@ Contributions are welcome! Whether you are fixing bugs, improving the AI prompt,
 
 - AI answer accuracy and rarity estimation
 - Prompt engineering
+- Model benchmarking
 - API response latency
 - Token consumption optimization
+- DOM extraction reliability
 - User interface and experience
 - Browser compatibility
 - New features and customization options
@@ -274,6 +369,7 @@ Contributions are welcome! Whether you are fixing bugs, improving the AI prompt,
 - Avoid introducing unnecessary dependencies.
 - Keep pull requests focused on a specific improvement.
 - Provide a clear description of your changes and their purpose.
+- Include performance measurements when proposing performance optimizations.
 
 For significant architectural changes or major new features, consider opening an issue first to discuss your proposal.
 
@@ -285,13 +381,28 @@ If you encounter a bug, open an [issue](https://github.com/RokKuzner/KrillCheat/
 - Steps to reproduce it
 - Expected and actual behavior
 - Browser and operating system
+- Selected AI model and reasoning effort
 - Relevant error messages or screenshots
 
 Make sure to remove any sensitive information before submitting an issue.
 
+### Reporting poor AI answers
+
+Examples of poor AI suggestions are particularly useful for improving KrillCheat.
+
+When reporting one, consider including:
+
+- The original question
+- The suggested answers
+- Whether the answers were accepted
+- The resulting scores, if available
+- The selected model and reasoning effort
+
 ### Requesting features
 
-Have an idea for improving KrillCheat? Open a [feature request](https://github.com/RokKuzner/KrillCheat/issues) describing your idea, its purpose and how it could benefit users.
+Have an idea for improving KrillCheat?
+
+Open a [feature request](https://github.com/RokKuzner/KrillCheat/issues) describing your idea, its purpose and how it could benefit users.
 
 ## Disclaimer
 
