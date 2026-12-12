@@ -19,5 +19,9 @@
       },
       "description": "Analyze the current question"
     }
-  }
+  },
+  "host_permissions": [
+    "https://api.openai.com/*"
+  ],
+  "options_page": "options.html"
 }
