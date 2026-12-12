@@ -7,5 +7,17 @@
     "activeTab",
     "scripting",
     "storage"
-  ]
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "analyze-question": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "MacCtrl+Shift+Y"
+      },
+      "description": "Analyze the current question"
+    }
+  }
 }
